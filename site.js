@@ -1,0 +1,105 @@
+(function () {
+  "use strict";
+  var EPOSTA = "autora@autoraapp.com";
+  var kok = document.documentElement;
+
+  // --- Bildirim ---
+  var bildirim = document.getElementById("bildirim");
+  var bildirimZaman;
+  function bildir(metin) {
+    bildirim.textContent = metin;
+    bildirim.classList.add("goster");
+    clearTimeout(bildirimZaman);
+    bildirimZaman = setTimeout(function () { bildirim.classList.remove("goster"); }, 2600);
+  }
+
+  // --- Koyu tema ---
+  var karanlikSorgu = window.matchMedia("(prefers-color-scheme: dark)");
+  function koyuMu() {
+    var t = kok.dataset.theme;
+    return t ? t === "dark" : karanlikSorgu.matches;
+  }
+  function temaRengi() {
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", koyuMu() ? "#121412" : "#FAF9F6");
+  }
+  document.getElementById("tema-dugme").addEventListener("click", function () {
+    var yeni = koyuMu() ? "light" : "dark";
+    kok.dataset.theme = yeni;
+    try { localStorage.setItem("tema", yeni); } catch (e) {}
+    temaRengi();
+  });
+  temaRengi();
+
+  // --- Telefon menüsü ---
+  var menuDugme = document.getElementById("menu-dugme");
+  var mobilMenu = document.getElementById("mobil-menu");
+  function menuAyarla(acik) {
+    mobilMenu.hidden = !acik;
+    menuDugme.setAttribute("aria-expanded", String(acik));
+    menuDugme.setAttribute("aria-label", acik ? "Menüyü kapat" : "Menüyü aç");
+  }
+  menuDugme.addEventListener("click", function () { menuAyarla(mobilMenu.hidden); });
+  mobilMenu.addEventListener("click", function (e) { if (e.target.closest("a")) menuAyarla(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !mobilMenu.hidden) { menuAyarla(false); menuDugme.focus(); } });
+
+  // --- E-postayı kopyala ---
+  var kopyalaYazi = document.getElementById("kopyala-yazi");
+  function eskiYolKopyala() {
+    var t = document.createElement("textarea");
+    t.value = EPOSTA; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    var oldu = false;
+    try { oldu = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(t);
+    return oldu;
+  }
+  function sonuc(oldu) {
+    kopyalaYazi.textContent = oldu ? "Kopyalandı" : "Kopyalanamadı";
+    bildir(oldu ? "E-posta adresi kopyalandı" : "Kopyalanamadı, adresi elle seçebilirsiniz");
+    setTimeout(function () { kopyalaYazi.textContent = "Kopyala"; }, 2000);
+  }
+  document.getElementById("kopyala").addEventListener("click", function () {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(EPOSTA).then(function () { sonuc(true); }, function () { sonuc(eskiYolKopyala()); });
+    } else {
+      sonuc(eskiYolKopyala());
+    }
+  });
+
+  // --- İletişim formu: e-posta programında açar ---
+  var form = document.getElementById("form");
+  var uyari = document.getElementById("form-uyari");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var alanlar = [
+      [document.getElementById("f-ad"), "adınızı"],
+      [document.getElementById("f-eposta"), "geçerli bir e-posta adresi"],
+      [document.getElementById("f-mesaj"), "mesajınızı"]
+    ];
+    var eksik = [];
+    alanlar.forEach(function (a) {
+      var gecerli = a[0].value.trim() !== "" && a[0].checkValidity();
+      a[0].setAttribute("aria-invalid", String(!gecerli));
+      if (!gecerli) eksik.push(a);
+    });
+    if (eksik.length) {
+      uyari.textContent = "Lütfen " + eksik.map(function (a) { return a[1]; }).join(", ") + " yazın.";
+      uyari.hidden = false;
+      eksik[0][0].focus();
+      return;
+    }
+    uyari.hidden = true;
+    var ad = alanlar[0][0].value.trim();
+    var konu = document.getElementById("f-konu").value + " — " + ad;
+    var govde = "Merhaba Esma Nur,\n\n" + alanlar[2][0].value.trim() +
+      "\n\n" + ad + "\n" + alanlar[1][0].value.trim();
+    window.location.href = "mailto:" + EPOSTA + "?subject=" + encodeURIComponent(konu) + "&body=" + encodeURIComponent(govde);
+    bildir("E-posta programınız açılıyor…");
+  });
+  form.addEventListener("input", function (e) {
+    if (e.target.getAttribute("aria-invalid") === "true" && e.target.value.trim() !== "" && e.target.checkValidity()) {
+      e.target.setAttribute("aria-invalid", "false");
+    }
+  });
+})();
