@@ -3,6 +3,19 @@
   var EPOSTA = "autora@autoraapp.com";
   var kok = document.documentElement;
 
+  // --- Kaydırınca hafifçe belirme (hareket azaltılmışsa ya da destek yoksa içerik olduğu gibi görünür) ---
+  var hareketAz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ogeler = document.querySelectorAll("[data-gor]");
+  if ("IntersectionObserver" in window && !hareketAz && ogeler.length) {
+    kok.classList.add("gor-hazir");
+    var izleyici = new IntersectionObserver(function (girdiler) {
+      girdiler.forEach(function (g) {
+        if (g.isIntersecting) { g.target.classList.add("gorundu"); izleyici.unobserve(g.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    ogeler.forEach(function (o) { izleyici.observe(o); });
+  }
+
   // --- Bildirim ---
   var bildirim = document.getElementById("bildirim");
   var bildirimZaman;
@@ -21,10 +34,7 @@
   }
   var temaDugme = document.getElementById("tema-dugme");
   function temaRengi() {
-    var koyu = koyuMu();
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", koyu ? "#121412" : "#FAF9F6");
-    temaDugme.setAttribute("aria-pressed", String(koyu));
+    temaDugme.setAttribute("aria-pressed", String(koyuMu()));
   }
   karanlikSorgu.addEventListener && karanlikSorgu.addEventListener("change", temaRengi);
   temaDugme.addEventListener("click", function () {
