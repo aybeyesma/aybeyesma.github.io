@@ -84,7 +84,11 @@
   }
   var temaDugme = document.getElementById("tema-dugme");
   function temaRengi() {
-    temaDugme.setAttribute("aria-pressed", String(koyuMu()));
+    var koyu = koyuMu();
+    temaDugme.setAttribute("aria-pressed", String(koyu));
+    temaDugme.setAttribute("aria-label", koyu ? "Aydınlık temaya geç" : "Karanlık temaya geç");
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", koyu ? "#0A0F1B" : "#E6ECF3");
   }
   karanlikSorgu.addEventListener && karanlikSorgu.addEventListener("change", temaRengi);
   temaDugme.addEventListener("click", function () {
