@@ -79,7 +79,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .ikon-dugme:hover { background: var(--zemin-bolum); color: var(--metin); }
 
 /* ===== Üst menü ===== */
-.ust { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--zemin) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--cizgi); }
+.ust { position: sticky; top: 0; z-index: 30; background: var(--zemin); background: color-mix(in srgb, var(--zemin) 92%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--cizgi); }
 .ust-ic { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .marka { display: inline-flex; align-items: center; gap: 10px; font: 600 16px "Space Grotesk", sans-serif; white-space: nowrap; }
 .monogram { width: 32px; height: 32px; border-radius: 6px; background: var(--ana); color: var(--ana-uzeri); display: grid; place-items: center; font-size: 13px; letter-spacing: .5px; }
@@ -215,15 +215,19 @@ a.kanal:hover { border-color: var(--ana); }
 .form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
 .form input, .form select, .form textarea {
   width: 100%; padding: 11px 14px; border-radius: 6px; border: 1px solid var(--cizgi-guclu);
-  background: var(--zemin); color: var(--metin); font: 400 15px/1.5 "Instrument Sans", sans-serif;
+  background: var(--zemin); color: var(--metin); font: 400 16px/1.5 "Instrument Sans", sans-serif;
 }
 .form textarea { resize: vertical; min-height: 120px; }
 .form input::placeholder, .form textarea::placeholder { color: var(--metin-3); }
-.form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--ana); box-shadow: 0 0 0 1px var(--ana); }
+.form input:focus, .form select:focus, .form textarea:focus { outline: 2px solid transparent; border-color: var(--ana); box-shadow: 0 0 0 1px var(--ana); }
 .form [aria-invalid="true"] { border-color: #BA1A1A; }
 .form-uyari { color: #BA1A1A; font-size: 14px; }
 :root[data-theme="dark"] .form-uyari { color: #FFB4AB; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .form-uyari { color: #FFB4AB; } }
+:root[data-theme="dark"] .form [aria-invalid="true"] { border-color: #FFB4AB; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .form-uyari { color: #FFB4AB; }
+  :root:not([data-theme="light"]) .form [aria-invalid="true"] { border-color: #FFB4AB; }
+}
 .form-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .form-alt small { color: var(--metin-3); font-size: 13px; max-width: 300px; }
 @media (max-width: 900px) { .iletisim { grid-template-columns: 1fr; gap: 40px; } }

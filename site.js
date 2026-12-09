@@ -19,11 +19,15 @@
     var t = kok.dataset.theme;
     return t ? t === "dark" : karanlikSorgu.matches;
   }
+  var temaDugme = document.getElementById("tema-dugme");
   function temaRengi() {
+    var koyu = koyuMu();
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", koyuMu() ? "#121412" : "#FAF9F6");
+    if (m) m.setAttribute("content", koyu ? "#121412" : "#FAF9F6");
+    temaDugme.setAttribute("aria-pressed", String(koyu));
   }
-  document.getElementById("tema-dugme").addEventListener("click", function () {
+  karanlikSorgu.addEventListener && karanlikSorgu.addEventListener("change", temaRengi);
+  temaDugme.addEventListener("click", function () {
     var yeni = koyuMu() ? "light" : "dark";
     kok.dataset.theme = yeni;
     try { localStorage.setItem("tema", yeni); } catch (e) {}
@@ -46,12 +50,14 @@
   // --- E-postayı kopyala ---
   var kopyalaYazi = document.getElementById("kopyala-yazi");
   function eskiYolKopyala() {
+    var onceki = document.activeElement;
     var t = document.createElement("textarea");
     t.value = EPOSTA; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
     document.body.appendChild(t); t.select();
     var oldu = false;
     try { oldu = document.execCommand("copy"); } catch (e) {}
     document.body.removeChild(t);
+    if (onceki && onceki.focus) onceki.focus();
     return oldu;
   }
   function sonuc(oldu) {
@@ -94,8 +100,8 @@
     var konu = document.getElementById("f-konu").value + " — " + ad;
     var govde = "Merhaba Esma Nur,\n\n" + alanlar[2][0].value.trim() +
       "\n\n" + ad + "\n" + alanlar[1][0].value.trim();
-    window.location.href = "mailto:" + EPOSTA + "?subject=" + encodeURIComponent(konu) + "&body=" + encodeURIComponent(govde);
-    bildir("E-posta programınız açılıyor…");
+    window.location.href = "mailto:" + EPOSTA + "?subject=" + encodeURIComponent(konu) + "&body=" + encodeURIComponent(govde.replace(/\n/g, "\r\n"));
+    bildir("E-posta programınız açılıyor. Açılmazsa adresi kopyalayıp yazabilirsiniz.");
   });
   form.addEventListener("input", function (e) {
     if (e.target.getAttribute("aria-invalid") === "true" && e.target.value.trim() !== "" && e.target.checkValidity()) {
