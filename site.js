@@ -5,12 +5,12 @@
 
   // --- Kaydırınca hafifçe belirme (hareket azaltılmışsa ya da destek yoksa içerik olduğu gibi görünür) ---
   var hareketAz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var ogeler = document.querySelectorAll("[data-gor]");
+  var ogeler = document.querySelectorAll("[data-belir]");
   if ("IntersectionObserver" in window && !hareketAz && ogeler.length) {
-    kok.classList.add("gor-hazir");
+    kok.classList.add("belir-hazir");
     var izleyici = new IntersectionObserver(function (girdiler) {
       girdiler.forEach(function (g) {
-        if (g.isIntersecting) { g.target.classList.add("gorundu"); izleyici.unobserve(g.target); }
+        if (g.isIntersecting) { g.target.classList.add("belirdi"); izleyici.unobserve(g.target); }
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     ogeler.forEach(function (o) { izleyici.observe(o); });
