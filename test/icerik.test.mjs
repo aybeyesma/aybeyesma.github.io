@@ -15,6 +15,8 @@ const olmali = [
 const olmamali = [
   "ornek.com", "LeadFlow", "ChurnPulse", "FormPulse", "AnketAnaliz", "FaturaTakip",
   "4f5f5bbf", "cdn.tailwindcss.com", "googleusercontent.com", "unpkg.com",
+  // Kullanıcı şu an veri analizi yapmıyor, öğreniyor: yapıyormuş gibi gösteren ifadeler olmamalı
+  "veri analizi yapıyor", "Veriyi ve otomasyonu",
 ];
 
 let hata = 0;
